@@ -2,7 +2,7 @@
 
 An AI study agent that answers questions from your own lecture notes and PDFs, cites the file and page, and can also write practice quizzes and study plans.
 
-**Live demo:** <PASTE YOUR STREAMLIT LINK HERE>
+**Live demo:** https://astu-study-companion-fvsrqpwxesrufsfweexh4y.streamlit.app/
 
 <!-- Add 1-2 screenshots of the app here: ![Chat screenshot](screenshot.png) -->
 
