@@ -49,7 +49,21 @@ uv run streamlit run app.py
 Get a free key at https://aistudio.google.com/apikey. To use your own files, put them in `Lecture_notes/` and delete the `storage/` folder so the index is rebuilt.
 
 ## Limitations
+## Evaluation
 
+I tested the agent on 6 questions generated from the notes (the source page is known), plus 4 unrelated questions and 3 tool-selection prompts.
+
+| Metric | Result |
+|---|---|
+| Right page ranked first | 83% (5/6) |
+| Right page in top 3 | 100% (6/6) |
+| Answers judged correct | 83% (5/6) |
+| Answers with a citation | 100% |
+| Unrelated questions refused | 100% (4/4) |
+| Agent chose the right tool | 100% (3/3) |
+| Median answer time | 1.4 s |
+
+Limits: small test set, and Gemini both wrote the questions and judged the answers, so treat this as a rough guide.
 - Answers are only as good as the text in the notes (scanned or image-only PDFs need OCR).
 - On the public demo, all visitors share one chat history and one Gemini quota.
 
