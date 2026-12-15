@@ -1,4 +1,4 @@
-"""Small SQLite database that saves the chat history, so it survives restarts."""
+"""Small SQLite database that saves chat history, one private chat per visitor."""
 import json
 import sqlite3
 from pathlib import Path
@@ -14,8 +14,9 @@ def init_db():
     with _connect() as conn:
         conn.execute(
             """
-            CREATE TABLE IF NOT EXISTS messages (
+            CREATE TABLE IF NOT EXISTS chat_messages (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id TEXT NOT NULL,
                 role TEXT NOT NULL,
                 content TEXT NOT NULL,
                 tools TEXT,
@@ -23,20 +24,24 @@ def init_db():
             )
             """
         )
-
-
-def save_message(role, content, tools=None):
-    with _connect() as conn:
         conn.execute(
-            "INSERT INTO messages (role, content, tools) VALUES (?, ?, ?)",
-            (role, content, json.dumps(tools or [])),
+            "CREATE INDEX IF NOT EXISTS idx_chat_session ON chat_messages (session_id)"
         )
 
 
-def load_messages():
+def save_message(session_id, role, content, tools=None):
+    with _connect() as conn:
+        conn.execute(
+            "INSERT INTO chat_messages (session_id, role, content, tools) VALUES (?, ?, ?, ?)",
+            (session_id, role, content, json.dumps(tools or [])),
+        )
+
+
+def load_messages(session_id):
     with _connect() as conn:
         rows = conn.execute(
-            "SELECT role, content, tools FROM messages ORDER BY id"
+            "SELECT role, content, tools FROM chat_messages WHERE session_id = ? ORDER BY id",
+            (session_id,),
         ).fetchall()
     return [
         {"role": role, "content": content, "tools": json.loads(tools or "[]")}
@@ -44,6 +49,6 @@ def load_messages():
     ]
 
 
-def clear_messages():
+def clear_messages(session_id):
     with _connect() as conn:
-        conn.execute("DELETE FROM messages")
+        conn.execute("DELETE FROM chat_messages WHERE session_id = ?", (session_id,))
